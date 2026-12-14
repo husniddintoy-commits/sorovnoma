@@ -126,6 +126,8 @@
 
     input[type="text"],
     input[type="password"],
+    input[type="tel"],
+    input[type="date"],
     select,
     textarea {
       width: 100%;
@@ -227,16 +229,6 @@
       font-size: 19px;
       font-weight: 800;
       color: var(--text);
-    }
-
-    .resume-sub-badge {
-      display: inline-block;
-      background: #eff6ff;
-      color: var(--primary-dark);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
     }
 
     .btn-print {
@@ -449,12 +441,11 @@
     <!-- 3-EKRAN: REZYUME VA SO'ROVNOMA BO'LIMLARI -->
     <form id="surveyForm" class="hidden" novalidate>
 
-      <!-- YUQORI QISM: YUMALOQ RASM + PASTIDA TO'LIQ ISM -->
+      <!-- YUQORI QISM: YUMALOQ RASM + PASTIDA FAQAT TO'LIQ ISM -->
       <div class="resume-top">
         <div class="resume-profile-top">
           <img id="cvPhoto" class="avatar-circle" src="" alt="O'quvchi rasmi" />
           <div class="resume-full-name" id="cvFio">—</div>
-          <div class="resume-sub-badge" id="cvCourseGroup">—</div>
         </div>
         <button type="button" class="btn-print" onclick="window.print()">Rezyumeni chop etish / PDF saqlash</button>
       </div>
@@ -481,7 +472,7 @@
 
         <div class="field">
           <label class="q-label">Telefon raqam (Telegram mavjud raqam) <span class="req">*</span></label>
-          <input type="text" id="phone" placeholder="+998 90 123 45 67" />
+          <input type="tel" class="phone-input" id="phone" placeholder="+998 (90) 123 45 67" inputmode="numeric" />
         </div>
       </div>
 
@@ -533,12 +524,27 @@
 
           <div class="field">
             <label class="q-label">Tug'ilgan sanasi (kun-oy-yil) <span class="req">*</span></label>
-            <input type="text" id="fatherBirth" placeholder="kk-oo-yyyy" />
+            <input type="date" id="fatherBirth" />
+            <div class="hint">Kalendardan kun, oy va yilni tanlang.</div>
           </div>
 
           <div class="field">
-            <label class="q-label">Yashash manzili <span class="req">*</span></label>
-            <input type="text" id="fatherAddress" placeholder="Yashash manzili" />
+            <label class="q-label">Tuman / shahar <span class="req">*</span></label>
+            <select id="fatherDistrict" class="district-select" onchange="onParentDistrictChange('father')">
+              <option value="">Tumanni tanlang...</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="q-label">MFY <span class="req">*</span></label>
+            <select id="fatherMfy" disabled>
+              <option value="">Avval tumanni tanlang...</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="q-label">Ko'cha nomi va uy raqami <span class="req">*</span></label>
+            <input type="text" id="fatherStreetHouse" placeholder="Masalan: Navoiy ko'chasi, 12-uy" />
           </div>
 
           <div class="field">
@@ -547,8 +553,8 @@
           </div>
 
           <div class="field">
-            <label class="q-label">Telefon raqamlari <span class="req">*</span></label>
-            <input type="text" id="fatherPhone" placeholder="+998 90 123 45 67" />
+            <label class="q-label">Telefon raqami <span class="req">*</span></label>
+            <input type="tel" class="phone-input" id="fatherPhone" placeholder="+998 (90) 123 45 67" inputmode="numeric" />
           </div>
         </div>
 
@@ -562,12 +568,27 @@
 
           <div class="field">
             <label class="q-label">Tug'ilgan sanasi (kun-oy-yil) <span class="req">*</span></label>
-            <input type="text" id="motherBirth" placeholder="kk-oo-yyyy" />
+            <input type="date" id="motherBirth" />
+            <div class="hint">Kalendardan kun, oy va yilni tanlang.</div>
           </div>
 
           <div class="field">
-            <label class="q-label">Yashash manzili <span class="req">*</span></label>
-            <input type="text" id="motherAddress" placeholder="Yashash manzili" />
+            <label class="q-label">Tuman / shahar <span class="req">*</span></label>
+            <select id="motherDistrict" class="district-select" onchange="onParentDistrictChange('mother')">
+              <option value="">Tumanni tanlang...</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="q-label">MFY <span class="req">*</span></label>
+            <select id="motherMfy" disabled>
+              <option value="">Avval tumanni tanlang...</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="q-label">Ko'cha nomi va uy raqami <span class="req">*</span></label>
+            <input type="text" id="motherStreetHouse" placeholder="Masalan: Navoiy ko'chasi, 12-uy" />
           </div>
 
           <div class="field">
@@ -576,8 +597,8 @@
           </div>
 
           <div class="field">
-            <label class="q-label">Telefon raqamlari <span class="req">*</span></label>
-            <input type="text" id="motherPhone" placeholder="+998 90 123 45 67" />
+            <label class="q-label">Telefon raqami <span class="req">*</span></label>
+            <input type="tel" class="phone-input" id="motherPhone" placeholder="+998 (90) 123 45 67" inputmode="numeric" />
           </div>
         </div>
       </div>
@@ -588,7 +609,7 @@
 
         <div class="field">
           <label class="q-label">Tuman / shahar <span class="req">*</span></label>
-          <select id="addrDistrict" onchange="onDistrictChange()">
+          <select id="addrDistrict" class="district-select" onchange="onDistrictChange()">
             <option value="">Tumanni tanlang...</option>
           </select>
         </div>
@@ -601,13 +622,8 @@
         </div>
 
         <div class="field">
-          <label class="q-label">Ko'cha nomi <span class="req">*</span></label>
-          <input type="text" id="addrStreet" placeholder="Ko'cha nomini kiriting" />
-        </div>
-
-        <div class="field">
-          <label class="q-label">Uy raqami <span class="req">*</span></label>
-          <input type="text" id="addrHouse" placeholder="Uy raqamini kiriting" />
+          <label class="q-label">Ko'cha nomi va uy raqami <span class="req">*</span></label>
+          <input type="text" id="addrStreetHouse" placeholder="Masalan: Mustaqillik ko'chasi, 45-uy" />
         </div>
       </div>
 
@@ -718,6 +734,65 @@
     let cameraStream = null;
     let MFY_BY_DISTRICT = {};
 
+    function formatUzPhone(rawVal) {
+      let digits = String(rawVal || '').replace(/\D/g, '');
+      if (digits.startsWith('998')) {
+        digits = digits.slice(3);
+      }
+      digits = digits.slice(0, 9);
+
+      if (!digits.length) return '';
+
+      let out = '+998';
+      const code = digits.slice(0, 2);
+      const p1 = digits.slice(2, 5);
+      const p2 = digits.slice(5, 7);
+      const p3 = digits.slice(7, 9);
+
+      if (code.length) {
+        out += code.length === 2 ? ` (${code})` : ` (${code}`;
+      }
+      if (p1.length) {
+        out += ` ${p1}`;
+      }
+      if (p2.length) {
+        out += ` ${p2}`;
+      }
+      if (p3.length) {
+        out += ` ${p3}`;
+      }
+      return out;
+    }
+
+    function isValidUzPhone(formattedVal) {
+      return /^\+998 \(\d{2}\) \d{3} \d{2} \d{2}$/.test(String(formattedVal || '').trim());
+    }
+
+    function initPhoneInputs() {
+      document.querySelectorAll('.phone-input').forEach(function(input) {
+        input.addEventListener('input', function() {
+          this.value = formatUzPhone(this.value);
+        });
+        input.addEventListener('focus', function() {
+          if (!this.value) {
+            this.value = '+998 (';
+          }
+        });
+        input.addEventListener('blur', function() {
+          if (this.value === '+998 (' || this.value === '+998') {
+            this.value = '';
+          }
+        });
+      });
+    }
+
+    function dateInputToDmy(dateVal) {
+      const str = String(dateVal || '').trim();
+      const match = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) return '';
+      return `${match[3]}-${match[2]}-${match[1]}`;
+    }
+
     async function postToScript(payload) {
       if (!APPS_SCRIPT_URL || !APPS_SCRIPT_URL.startsWith('https://script.google.com/')) {
         throw new Error("APPS_SCRIPT_URL kiritilmagan");
@@ -766,28 +841,34 @@
         const result = await postToScript({ action: 'get_mfy' });
         if (result.ok && result.mfyByDistrict) {
           MFY_BY_DISTRICT = result.mfyByDistrict;
-          initDistrictSelect();
+          initDistrictSelects();
         }
       } catch (err) {
         console.error("MFY yuklashda xatolik:", err);
       }
     }
 
-    function initDistrictSelect() {
-      const districtSel = document.getElementById('addrDistrict');
-      if (!districtSel) return;
-      districtSel.innerHTML = '<option value="">Tumanni tanlang...</option>';
+    function populateDistrictSelect(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      sel.innerHTML = '<option value="">Tumanni tanlang...</option>';
       Object.keys(MFY_BY_DISTRICT).forEach(function(district) {
         const opt = document.createElement('option');
         opt.value = district;
         opt.textContent = district;
-        districtSel.appendChild(opt);
+        sel.appendChild(opt);
       });
     }
 
-    function onDistrictChange() {
-      const district = document.getElementById('addrDistrict').value;
-      const mfySel = document.getElementById('addrMfy');
+    function initDistrictSelects() {
+      populateDistrictSelect('addrDistrict');
+      populateDistrictSelect('fatherDistrict');
+      populateDistrictSelect('motherDistrict');
+    }
+
+    function fillMfySelect(district, mfySelectId) {
+      const mfySel = document.getElementById(mfySelectId);
+      if (!mfySel) return;
       mfySel.innerHTML = '';
 
       if (!district) {
@@ -808,6 +889,16 @@
         opt.textContent = mfy;
         mfySel.appendChild(opt);
       });
+    }
+
+    function onDistrictChange() {
+      const district = document.getElementById('addrDistrict').value;
+      fillMfySelect(district, 'addrMfy');
+    }
+
+    function onParentDistrictChange(prefix) {
+      const district = document.getElementById(prefix + 'District').value;
+      fillMfySelect(district, prefix + 'Mfy');
     }
 
     async function startCamera() {
@@ -962,11 +1053,8 @@
 
         currentStudent = result.student || {};
         const birthFormatted = formatDisplayDate(currentStudent.birthDate);
-        const courseLabel = currentStudent.course ? `${currentStudent.course}-kurs` : '';
-        const groupLabel = currentStudent.group || '';
 
         document.getElementById('cvFio').textContent = currentStudent.fio || '—';
-        document.getElementById('cvCourseGroup').textContent = [courseLabel, groupLabel].filter(Boolean).join(' · ') || '—';
 
         setInputValue('stBirthDate', birthFormatted);
         setInputValue('stPinfl', currentStudent.pinfl);
@@ -990,6 +1078,8 @@
       return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
     }
 
+    initPhoneInputs();
+
     document.getElementById('surveyForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const err = document.getElementById('surveyError');
@@ -1005,18 +1095,34 @@
       const phone = document.getElementById('phone').value.trim();
       const gradYear = document.getElementById('gradYear').value;
 
+      const fatherDistrict = document.getElementById('fatherDistrict').value.trim();
+      const fatherMfy = document.getElementById('fatherMfy').value.trim();
+      const fatherStreetHouse = document.getElementById('fatherStreetHouse').value.trim();
+      const fatherBirthDmy = dateInputToDmy(document.getElementById('fatherBirth').value);
+
       const father = {
         fio: document.getElementById('fatherFio').value.trim(),
-        birthDate: formatDisplayDate(document.getElementById('fatherBirth').value.trim()),
-        address: document.getElementById('fatherAddress').value.trim(),
+        birthDate: fatherBirthDmy,
+        district: fatherDistrict,
+        mfy: fatherMfy,
+        streetHouse: fatherStreetHouse,
+        address: [fatherDistrict, fatherMfy, fatherStreetHouse].filter(Boolean).join(', '),
         work: document.getElementById('fatherWork').value.trim(),
         phone: document.getElementById('fatherPhone').value.trim()
       };
 
+      const motherDistrict = document.getElementById('motherDistrict').value.trim();
+      const motherMfy = document.getElementById('motherMfy').value.trim();
+      const motherStreetHouse = document.getElementById('motherStreetHouse').value.trim();
+      const motherBirthDmy = dateInputToDmy(document.getElementById('motherBirth').value);
+
       const mother = {
         fio: document.getElementById('motherFio').value.trim(),
-        birthDate: formatDisplayDate(document.getElementById('motherBirth').value.trim()),
-        address: document.getElementById('motherAddress').value.trim(),
+        birthDate: motherBirthDmy,
+        district: motherDistrict,
+        mfy: motherMfy,
+        streetHouse: motherStreetHouse,
+        address: [motherDistrict, motherMfy, motherStreetHouse].filter(Boolean).join(', '),
         work: document.getElementById('motherWork').value.trim(),
         phone: document.getElementById('motherPhone').value.trim()
       };
@@ -1024,8 +1130,7 @@
       const addressObj = {
         district: document.getElementById('addrDistrict').value.trim(),
         mfy: document.getElementById('addrMfy').value.trim(),
-        street: document.getElementById('addrStreet').value.trim(),
-        house: document.getElementById('addrHouse').value.trim()
+        streetHouse: document.getElementById('addrStreetHouse').value.trim()
       };
 
       const mainPlan = (document.querySelector('input[name="mainPlan"]:checked') || {}).value || '';
@@ -1035,12 +1140,17 @@
 
       if (
         !idCardVal || !phone || !gradYear ||
-        !father.fio || !father.birthDate || !father.address || !father.work || !father.phone ||
-        !mother.fio || !mother.birthDate || !mother.address || !mother.work || !mother.phone ||
-        !addressObj.district || !addressObj.mfy || !addressObj.street || !addressObj.house ||
+        !father.fio || !father.birthDate || !father.district || !father.mfy || !father.streetHouse || !father.work || !father.phone ||
+        !mother.fio || !mother.birthDate || !mother.district || !mother.mfy || !mother.streetHouse || !mother.work || !mother.phone ||
+        !addressObj.district || !addressObj.mfy || !addressObj.streetHouse ||
         !mainPlan || !workStatus || !prepScore || !internshipStatus
       ) {
         err.textContent = "Iltimos, barcha majburiy (*) maydonlarni to'ldiring.";
+        return;
+      }
+
+      if (!isValidUzPhone(phone) || !isValidUzPhone(father.phone) || !isValidUzPhone(mother.phone)) {
+        err.textContent = "Telefon raqamlarni +998 (XX) XXX XX XX ko'rinishida to'liq kiriting.";
         return;
       }
 
