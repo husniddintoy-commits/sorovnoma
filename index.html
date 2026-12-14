@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2-kurs bitiruvchilari so'rovnomasi — Rezyume</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #1677ff;
+      --primary-dark: #0958d9;
+      --accent: #00a884;
+      --text: #141c24;
+      --muted: #5c6b7a;
+      --border: #e2e8f0;
+      --readonly-bg: #f8fafc;
+      --danger: #d92d20;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 48px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1677ff 0%, #00a884 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(22, 119, 255, 0.2);
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      font-size: 13.5px;
+      opacity: 0.96;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--primary-dark);
+    }
+
+    .sub-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .sub-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label.q-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .req {
+      color: var(--danger);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input[readonly] {
+      background: var(--readonly-bg);
+      color: #475569;
+      border-color: #cbd5e1;
+      cursor: not-allowed;
+      font-weight: 600;
+    }
+
+    input:not([readonly]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    /* KAMERA EKRANI */
+    .camera-box {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 2px solid #cbd5e1;
+    }
+
+    .camera-box video,
+    .camera-box canvas,
+    .camera-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-guide {
+      position: absolute;
+      inset: 14%;
+      border: 2.5px dashed rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* REZYUME YUQORI QISMI (YUMALOQ RASM + PASTIDA TO'LIQ ISM) */
+    .resume-top {
+      background: #ffffff;
+      border: 1.5px solid #dbeafe;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 8px 22px rgba(22, 119, 255, 0.08);
+      margin-bottom: 14px;
+    }
+
+    .resume-profile-top {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .avatar-circle {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--primary);
+      box-shadow: 0 6px 16px rgba(22, 119, 255, 0.18);
+      background: #e2e8f0;
+      display: block;
+    }
+
+    .resume-full-name {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .resume-sub-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .btn-print {
+      background: #eff6ff;
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      border-radius: 11px;
+      margin-top: 12px;
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13.5px;
+      background: #fff;
+    }
+
+    .option-item input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .scale-box {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .scale-btn {
+      position: relative;
+    }
+
+    .scale-btn input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scale-btn span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .scale-btn input:checked + span {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-success {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 18px;
+      word-break: break-word;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .success-box {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 20px;
+      text-align: center;
+    }
+
+    .success-box h2 {
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-size: 20px;
+    }
+
+    .success-box p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media print {
+      .hero,
+      #loginCard,
+      #cameraCard,
+      .btn-print,
+      #surveyForm .card:nth-child(n+4),
+      #submitBtn,
+      .error-msg,
+      .success-box {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="badge">Namangan tuman 2-son texnikumi</div>
+      <h1>2-kurs bitiruvchilari so'rovnomasi</h1>
+      <p>Kirish -> Yuzni rasmga olish -> Rezyume va so'rovnoma.</p>
+    </div>
+
+    <!-- 1-EKRAN: LOGIN -->
+    <div class="card" id="loginCard">
+      <div class="section-title">1. Tizimga kirish</div>
+      <div class="field">
+        <label class="q-label">Login <span class="req">*</span></label>
+        <input type="text" id="loginInput" placeholder="Loginingizni kiriting" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label class="q-label">Parol <span class="req">*</span></label>
+        <input type="password" id="passwordInput" placeholder="Parolingizni kiriting" autocomplete="current-password" />
+      </div>
+      <button type="button" class="btn-primary" id="loginBtn" onclick="loginStudent()">Kirish</button>
+      <div class="error-msg" id="loginError"></div>
+    </div>
+
+    <!-- 2-EKRAN: KAMERA -->
+    <div class="card hidden" id="cameraCard">
+      <div class="section-title">2. Yuzni rasmga olish</div>
+      <p class="hint" style="margin-bottom: 12px;">Yuzingizni doira markaziga joylashtiring va rasmga olib jo'nating.</p>
+
+      <div class="camera-box">
+        <video id="videoEl" autoplay playsinline muted></video>
+        <canvas id="canvasEl" class="hidden"></canvas>
+        <img id="photoPreviewEl" class="hidden" alt="Olingan rasm" />
+        <div class="camera-guide" id="cameraGuide"></div>
+      </div>
+
+      <input type="file" id="fallbackPhotoInput" accept="image/*" capture="user" class="hidden" onchange="onFallbackFileSelected(event)" />
+
+      <div id="liveControls">
+        <button type="button" class="btn-primary" onclick="capturePhoto()">Rasmga olish</button>
+        <button type="button" class="btn-secondary" style="margin-top: 8px;" onclick="triggerFallbackFile()">Kameradan rasm tanlash / yuklash</button>
+      </div>
+
+      <div id="capturedControls" class="hidden">
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" onclick="retakePhoto()">Qayta olish</button>
+          <button type="button" class="btn-success" onclick="confirmPhotoAndOpenResume()">Jo'natish va davom etish</button>
+        </div>
+      </div>
+
+      <div class="error-msg" id="cameraError"></div>
+    </div>
+
+    <!-- 3-EKRAN: REZYUME VA SO'ROVNOMA BO'LIMLARI -->
+    <form id="surveyForm" class="hidden" novalidate>
+
+      <!-- YUQORI QISM: YUMALOQ RASM + PASTIDA TO'LIQ ISM -->
+      <div class="resume-top">
+        <div class="resume-profile-top">
+          <img id="cvPhoto" class="avatar-circle" src="" alt="O'quvchi rasmi" />
+          <div class="resume-full-name" id="cvFio">—</div>
+          <div class="resume-sub-badge" id="cvCourseGroup">—</div>
+        </div>
+        <button type="button" class="btn-print" onclick="window.print()">Rezyumeni chop etish / PDF saqlash</button>
+      </div>
+
+      <!-- BO'LIM 1: SHAXSIY MA'LUMOTLAR -->
+      <div class="card">
+        <div class="section-title">Shaxsiy ma'lumotlar</div>
+
+        <div class="field">
+          <label class="q-label">Tug'ilgan sana (kun-oy-yil)</label>
+          <input type="text" id="stBirthDate" readonly />
+        </div>
+
+        <div class="field">
+          <label class="q-label">PINFL (JSHSHIR)</label>
+          <input type="text" id="stPinfl" readonly />
+        </div>
+
+        <div class="field">
+          <label class="q-label">ID karta seriya va raqami <span class="req">*</span></label>
+          <input type="text" id="stIdCard" placeholder="Masalan: AD1234567" />
+          <div class="hint">ID karta almashgan bo'lsa, yangi seriya va raqamni kiriting.</div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">Telefon raqam (Telegram mavjud raqam) <span class="req">*</span></label>
+          <input type="text" id="phone" placeholder="+998 90 123 45 67" />
+        </div>
+      </div>
+
+      <!-- BO'LIM 2: TA'LIM MA'LUMOTLARI -->
+      <div class="card">
+        <div class="section-title">Ta'lim ma'lumotlari</div>
+
+        <div class="field">
+          <label class="q-label">Kurs</label>
+          <input type="text" id="stCourse" readonly />
+        </div>
+
+        <div class="field">
+          <label class="q-label">Guruh</label>
+          <input type="text" id="stGroup" readonly />
+        </div>
+
+        <div class="field">
+          <label class="q-label">Yo'nalish</label>
+          <input type="text" id="stMajor" readonly />
+        </div>
+
+        <div class="field">
+          <label class="q-label">Ta'lim shakli</label>
+          <input type="text" id="stEduForm" readonly />
+        </div>
+
+        <div class="field">
+          <label class="q-label">O'qishni tamomlayotgan yil <span class="req">*</span></label>
+          <select id="gradYear">
+            <option value="">Tanlang...</option>
+            <option value="2026-yil">2026-yil</option>
+            <option value="2027-yil">2027-yil</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- BO'LIM 3: YAQIN QARINDOSHLAR (OTASI VA ONASI) -->
+      <div class="card">
+        <div class="section-title">Yaqin qarindoshlar</div>
+
+        <div class="sub-card">
+          <div class="sub-title">Otasi</div>
+
+          <div class="field">
+            <label class="q-label">Ismi va familiyasi <span class="req">*</span></label>
+            <input type="text" id="fatherFio" placeholder="Otasingizning ismi va familiyasi" />
+          </div>
+
+          <div class="field">
+            <label class="q-label">Tug'ilgan sanasi (kun-oy-yil) <span class="req">*</span></label>
+            <input type="text" id="fatherBirth" placeholder="kk-oo-yyyy" />
+          </div>
+
+          <div class="field">
+            <label class="q-label">Yashash manzili <span class="req">*</span></label>
+            <input type="text" id="fatherAddress" placeholder="Yashash manzili" />
+          </div>
+
+          <div class="field">
+            <label class="q-label">Ish joyi va lavozimi <span class="req">*</span></label>
+            <input type="text" id="fatherWork" placeholder="Ish joyi va lavozimi" />
+          </div>
+
+          <div class="field">
+            <label class="q-label">Telefon raqamlari <span class="req">*</span></label>
+            <input type="text" id="fatherPhone" placeholder="+998 90 123 45 67" />
+          </div>
+        </div>
+
+        <div class="sub-card" style="margin-bottom: 0;">
+          <div class="sub-title">Onasi</div>
+
+          <div class="field">
+            <label class="q-label">Ismi va familiyasi <span class="req">*</span></label>
+            <input type="text" id="motherFio" placeholder="Onangizning ismi va familiyasi" />
+          </div>
+
+          <div class="field">
+            <label class="q-label">Tug'ilgan sanasi (kun-oy-yil) <span class="req">*</span></label>
+            <input type="text" id="motherBirth" placeholder="kk-oo-yyyy" />
+          </div>
+
+          <div class="field">
+            <label class="q-label">Yashash manzili <span class="req">*</span></label>
+            <input type="text" id="motherAddress" placeholder="Yashash manzili" />
+          </div>
+
+          <div class="field">
+            <label class="q-label">Ish joyi va lavozimi <span class="req">*</span></label>
+            <input type="text" id="motherWork" placeholder="Ish joyi va lavozimi" />
+          </div>
+
+          <div class="field">
+            <label class="q-label">Telefon raqamlari <span class="req">*</span></label>
+            <input type="text" id="motherPhone" placeholder="+998 90 123 45 67" />
+          </div>
+        </div>
+      </div>
+
+      <!-- BO'LIM 4: YASHASH MANZILI -->
+      <div class="card">
+        <div class="section-title">Yashash manzili</div>
+
+        <div class="field">
+          <label class="q-label">Tuman / shahar <span class="req">*</span></label>
+          <select id="addrDistrict" onchange="onDistrictChange()">
+            <option value="">Tumanni tanlang...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="q-label">MFY <span class="req">*</span></label>
+          <select id="addrMfy" disabled>
+            <option value="">Avval tumanni tanlang...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="q-label">Ko'cha nomi <span class="req">*</span></label>
+          <input type="text" id="addrStreet" placeholder="Ko'cha nomini kiriting" />
+        </div>
+
+        <div class="field">
+          <label class="q-label">Uy raqami <span class="req">*</span></label>
+          <input type="text" id="addrHouse" placeholder="Uy raqamini kiriting" />
+        </div>
+      </div>
+
+      <!-- BO'LIM 5: BITIRUVCHI SO'ROVLARI VA FIKRLAR -->
+      <div class="card">
+        <div class="section-title">Bitiruvchi so'rovlari va fikrlar</div>
+
+        <div class="field">
+          <label class="q-label">Texnikumni tamomlagach asosiy rejangiz qanday? <span class="req">*</span></label>
+          <div class="option-list">
+            <label class="option-item"><input type="radio" name="mainPlan" value="Mutaxassisligim bo'yicha ishga kirish" /> Mutaxassisligim bo'yicha ishga kirish</label>
+            <label class="option-item"><input type="radio" name="mainPlan" value="Hozir ishlayotgan joyimda davom etish" /> Hozir ishlayotgan joyimda davom etish</label>
+            <label class="option-item"><input type="radio" name="mainPlan" value="Oliy ta'lim muassasasiga (OTM) o'qishga kirish" /> Oliy ta'lim muassasasiga (OTM) o'qishga kirish</label>
+            <label class="option-item"><input type="radio" name="mainPlan" value="Tadbirkorlik / o'zini o'zi band qilishni boshlash" /> Tadbirkorlik / o'zini o'zi band qilishni boshlash</label>
+            <label class="option-item"><input type="radio" name="mainPlan" value="Xorijga ishlash yoki o'qish uchun ketish" /> Xorijga ishlash yoki o'qish uchun ketish</label>
+            <label class="option-item"><input type="radio" name="mainPlan" value="Hali aniq qaror qilmadim / yordamga muhtojman" /> Hali aniq qaror qilmadim / yordamga muhtojman</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">Hozirgi kunda biror joyda ishlaysizmi yoki amaliyot korxonasida qolish rejangiz bormi? <span class="req">*</span></label>
+          <div class="option-list">
+            <label class="option-item"><input type="radio" name="workStatus" value="Ha, hozir ishlayapman" /> Ha, hozir ishlayapman</label>
+            <label class="option-item"><input type="radio" name="workStatus" value="Amaliyot o'tagan joyimda ishlash bo'yicha kelishuvim bor" /> Amaliyot o'tagan joyimda ishlash bo'yicha kelishuvim bor</label>
+            <label class="option-item"><input type="radio" name="workStatus" value="Yo'q, hali ish joyim yo'q, lekin mutaxassisligim bo'yicha ish topishni xohlayman" /> Yo'q, hali ish joyim yo'q, lekin mutaxassisligim bo'yicha ish topishni xohlayman</label>
+            <label class="option-item"><input type="radio" name="workStatus" value="O'qishni davom ettirmoqchiman (ishlash niyatim yo'q)" /> O'qishni davom ettirmoqchiman (ishlash niyatim yo'q)</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">Ishlayotgan bo'lsangiz yoki kelishuv bo'lsa, korxona nomi va lavozimingizni yozing</label>
+          <input type="text" id="companyRole" placeholder="Ixtiyoriy" />
+        </div>
+
+        <div class="field">
+          <label class="q-label">Ishga joylashishda texnikumdan qanday yordam kutasiz?</label>
+          <div class="option-list">
+            <label class="option-item"><input type="checkbox" name="helpNeeded" value="Ish beruvchilar / korxonalar bilan bog'lash va yo'llanma berish" /> Ish beruvchilar / korxonalar bilan bog'lash va yo'llanma berish</label>
+            <label class="option-item"><input type="checkbox" name="helpNeeded" value="Mehnat yarmarkalari va suhbatlar tashkil etish" /> Mehnat yarmarkalari va suhbatlar tashkil etish</label>
+            <label class="option-item"><input type="checkbox" name="helpNeeded" value="Rezyume (CV) tayyorlash va suhbatga tayyorlanish bo'yicha maslahat" /> Rezyume (CV) tayyorlash va suhbatga tayyorlanish bo'yicha maslahat</label>
+            <label class="option-item"><input type="checkbox" name="helpNeeded" value="Tadbirkorlik yoki o'zini o'zi band qilish bo'yicha yo'l-yo'riq" /> Tadbirkorlik yoki o'zini o'zi band qilish bo'yicha yo'l-yo'riq</label>
+            <label class="option-item"><input type="checkbox" name="helpNeeded" value="Yordam kerak emas" /> Yordam kerak emas</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">Texnikumdagi bilim va ko'nikmalar kasbiy faoliyatga tayyorlashda qanchalik foyda bermoqda? <span class="req">*</span></label>
+          <div class="scale-box">
+            <label class="scale-btn"><input type="radio" name="prepScore" value="1" /><span>1</span></label>
+            <label class="scale-btn"><input type="radio" name="prepScore" value="2" /><span>2</span></label>
+            <label class="scale-btn"><input type="radio" name="prepScore" value="3" /><span>3</span></label>
+            <label class="scale-btn"><input type="radio" name="prepScore" value="4" /><span>4</span></label>
+            <label class="scale-btn"><input type="radio" name="prepScore" value="5" /><span>5</span></label>
+          </div>
+          <div class="scale-labels">
+            <span>1 — Yetarli emas</span>
+            <span>5 — Juda yaxshi</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">Ishlab chiqarish amaliyoti jarayoni qanday o'tdi? <span class="req">*</span></label>
+          <div class="option-list">
+            <label class="option-item"><input type="radio" name="internshipStatus" value="Juda samarali o'tdi, real ish muhitini ko'rdim" /> Juda samarali o'tdi, real ish muhitini ko'rdim</label>
+            <label class="option-item"><input type="radio" name="internshipStatus" value="Qoniqarli o'tdi, ayrim jihatlarni takomillashtirish kerak" /> Qoniqarli o'tdi, ayrim jihatlarni takomillashtirish kerak</label>
+            <label class="option-item"><input type="radio" name="internshipStatus" value="Amaliyot jarayonida qiyinchiliklarga duch keldim" /> Amaliyot jarayonida qiyinchiliklarga duch keldim</label>
+            <label class="option-item"><input type="radio" name="internshipStatus" value="Hali amaliyotga chiqmadim" /> Hali amaliyotga chiqmadim</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">O'qish jarayonida sizga eng ko'p yoqqan jihatlarni belgilang</label>
+          <div class="option-list">
+            <label class="option-item"><input type="checkbox" name="likedAspects" value="O'qituvchilar va ustalar yondashuvi" /> O'qituvchilar va ustalar yondashuvi</label>
+            <label class="option-item"><input type="checkbox" name="likedAspects" value="Amaliy mashg'ulotlar va laboratoriya/ustaxonalar" /> Amaliy mashg'ulotlar va laboratoriya/ustaxonalar</label>
+            <label class="option-item"><input type="checkbox" name="likedAspects" value="Texnikumdagi muhit, to'garaklar va tadbirlar" /> Texnikumdagi muhit, to'garaklar va tadbirlar</label>
+            <label class="option-item"><input type="checkbox" name="likedAspects" value="O'quv dasturi va foydaliligi" /> O'quv dasturi va foydaliligi</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q-label">Texnikum ma'muriyati va ustozlarga fikr yoki takliflaringiz</label>
+          <textarea id="feedback" placeholder="Taklif yoki fikrlaringizni yozing..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-success" id="submitBtn">Yuborish</button>
+        <div class="error-msg" id="surveyError"></div>
+      </div>
+    </form>
+
+    <div class="success-box" id="successBox">
+      <h2>Qabul qilindi!</h2>
+      <p>Rezyume va so'rovnoma ma'lumotlaringiz muvaffaqiyatli saqlandi. Rahmat!</p>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyOXOtO0d0cWuznC2F5JEVmTt4Aztm88UW-uh3XNzjZizS7bbSl3QPFAnxVcp51mPQR6w/exec';
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    let currentStudent = null;
+    let capturedPhotoBase64 = '';
+    let cameraStream = null;
+    let MFY_BY_DISTRICT = {};
+
+    async function postToScript(payload) {
+      if (!APPS_SCRIPT_URL || !APPS_SCRIPT_URL.startsWith('https://script.google.com/')) {
+        throw new Error("APPS_SCRIPT_URL kiritilmagan");
+      }
+
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (err) {
+        throw new Error("Server noto'g'ri javob qaytardi: " + text.slice(0, 100));
+      }
+    }
+
+    function formatDisplayDate(val) {
+      if (val === undefined || val === null) return '';
+      const str = String(val).trim();
+      if (!str) return '';
+
+      const ymd = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+      if (ymd) {
+        return `${ymd[3].padStart(2, '0')}-${ymd[2].padStart(2, '0')}-${ymd[1]}`;
+      }
+
+      const dmy = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+      if (dmy) {
+        return `${dmy[1].padStart(2, '0')}-${dmy[2].padStart(2, '0')}-${dmy[3]}`;
+      }
+
+      return str;
+    }
+
+    function setInputValue(id, val) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = val === undefined || val === null ? '' : String(val).trim();
+    }
+
+    async function loadMfyFromSheets() {
+      try {
+        const result = await postToScript({ action: 'get_mfy' });
+        if (result.ok && result.mfyByDistrict) {
+          MFY_BY_DISTRICT = result.mfyByDistrict;
+          initDistrictSelect();
+        }
+      } catch (err) {
+        console.error("MFY yuklashda xatolik:", err);
+      }
+    }
+
+    function initDistrictSelect() {
+      const districtSel = document.getElementById('addrDistrict');
+      if (!districtSel) return;
+      districtSel.innerHTML = '<option value="">Tumanni tanlang...</option>';
+      Object.keys(MFY_BY_DISTRICT).forEach(function(district) {
+        const opt = document.createElement('option');
+        opt.value = district;
+        opt.textContent = district;
+        districtSel.appendChild(opt);
+      });
+    }
+
+    function onDistrictChange() {
+      const district = document.getElementById('addrDistrict').value;
+      const mfySel = document.getElementById('addrMfy');
+      mfySel.innerHTML = '';
+
+      if (!district) {
+        mfySel.disabled = true;
+        mfySel.innerHTML = '<option value="">Avval tumanni tanlang...</option>';
+        return;
+      }
+
+      mfySel.disabled = false;
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = 'MFYni tanlang...';
+      mfySel.appendChild(defOpt);
+
+      (MFY_BY_DISTRICT[district] || []).forEach(function(mfy) {
+        const opt = document.createElement('option');
+        opt.value = mfy;
+        opt.textContent = mfy;
+        mfySel.appendChild(opt);
+      });
+    }
+
+    async function startCamera() {
+      const err = document.getElementById('cameraError');
+      err.textContent = '';
+      stopCamera();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        err.textContent = "Brauzer kamerani qo'llab-quvvatlamaydi. Pastdagi rasm yuklash tugmasidan foydalaning.";
+        return;
+      }
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } },
+          audio: false
+        });
+        const videoEl = document.getElementById('videoEl');
+        videoEl.srcObject = cameraStream;
+        videoEl.classList.remove('hidden');
+      } catch (e) {
+        err.textContent = "Kameraga ruxsat berilmadi yoki ochilmadi. Pastdagi tugma orqali rasm tanlang.";
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+    }
+
+    function capturePhoto() {
+      const videoEl = document.getElementById('videoEl');
+      const canvasEl = document.getElementById('canvasEl');
+      const previewEl = document.getElementById('photoPreviewEl');
+      const guideEl = document.getElementById('cameraGuide');
+      const err = document.getElementById('cameraError');
+
+      if (!videoEl.srcObject || !videoEl.videoWidth) {
+        err.textContent = "Kamera hali tayyor emas. Kuting yoki rasm yuklash tugmasini bosing.";
+        return;
+      }
+
+      const size = Math.min(videoEl.videoWidth, videoEl.videoHeight);
+      const sx = (videoEl.videoWidth - size) / 2;
+      const sy = (videoEl.videoHeight - size) / 2;
+
+      canvasEl.width = 480;
+      canvasEl.height = 480;
+      const ctx = canvasEl.getContext('2d');
+      ctx.drawImage(videoEl, sx, sy, size, size, 0, 0, 480, 480);
+
+      capturedPhotoBase64 = canvasEl.toDataURL('image/jpeg', 0.82);
+      previewEl.src = capturedPhotoBase64;
+      previewEl.classList.remove('hidden');
+      videoEl.classList.add('hidden');
+      guideEl.classList.add('hidden');
+
+      document.getElementById('liveControls').classList.add('hidden');
+      document.getElementById('capturedControls').classList.remove('hidden');
+    }
+
+    function triggerFallbackFile() {
+      document.getElementById('fallbackPhotoInput').click();
+    }
+
+    function onFallbackFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvasEl = document.getElementById('canvasEl');
+          canvasEl.width = 480;
+          canvasEl.height = 480;
+          const ctx = canvasEl.getContext('2d');
+          const size = Math.min(img.width, img.height);
+          const sx = (img.width - size) / 2;
+          const sy = (img.height - size) / 2;
+          ctx.drawImage(img, sx, sy, size, size, 0, 0, 480, 480);
+
+          capturedPhotoBase64 = canvasEl.toDataURL('image/jpeg', 0.82);
+          const previewEl = document.getElementById('photoPreviewEl');
+          previewEl.src = capturedPhotoBase64;
+          previewEl.classList.remove('hidden');
+          document.getElementById('videoEl').classList.add('hidden');
+          document.getElementById('cameraGuide').classList.add('hidden');
+          stopCamera();
+
+          document.getElementById('liveControls').classList.add('hidden');
+          document.getElementById('capturedControls').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function retakePhoto() {
+      capturedPhotoBase64 = '';
+      document.getElementById('photoPreviewEl').classList.add('hidden');
+      document.getElementById('cameraGuide').classList.remove('hidden');
+      document.getElementById('capturedControls').classList.add('hidden');
+      document.getElementById('liveControls').classList.remove('hidden');
+      startCamera();
+    }
+
+    function confirmPhotoAndOpenResume() {
+      const err = document.getElementById('cameraError');
+      if (!capturedPhotoBase64) {
+        err.textContent = "Avval rasmga oling yoki rasm tanlang.";
+        return;
+      }
+
+      stopCamera();
+      document.getElementById('cvPhoto').src = capturedPhotoBase64;
+      document.getElementById('cameraCard').classList.add('hidden');
+      document.getElementById('surveyForm').classList.remove('hidden');
+      loadMfyFromSheets();
+    }
+
+    async function loginStudent() {
+      const login = document.getElementById('loginInput').value.trim();
+      const password = document.getElementById('passwordInput').value.trim();
+      const err = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+
+      err.textContent = '';
+      if (!login || !password) {
+        err.textContent = 'Iltimos, login va parolni kiriting.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Tekshirilmoqda...';
+
+      try {
+        const result = await postToScript({
+          action: 'login',
+          login: login,
+          password: password
+        });
+
+        if (!result.ok) {
+          err.textContent = result.error || 'Kirishda xatolik yuz berdi.';
+          btn.disabled = false;
+          btn.textContent = 'Kirish';
+          return;
+        }
+
+        currentStudent = result.student || {};
+        const birthFormatted = formatDisplayDate(currentStudent.birthDate);
+        const courseLabel = currentStudent.course ? `${currentStudent.course}-kurs` : '';
+        const groupLabel = currentStudent.group || '';
+
+        document.getElementById('cvFio').textContent = currentStudent.fio || '—';
+        document.getElementById('cvCourseGroup').textContent = [courseLabel, groupLabel].filter(Boolean).join(' · ') || '—';
+
+        setInputValue('stBirthDate', birthFormatted);
+        setInputValue('stPinfl', currentStudent.pinfl);
+        setInputValue('stIdCard', currentStudent.idCard);
+        setInputValue('stCourse', currentStudent.course);
+        setInputValue('stGroup', currentStudent.group);
+        setInputValue('stMajor', currentStudent.major);
+        setInputValue('stEduForm', currentStudent.eduForm);
+
+        document.getElementById('loginCard').classList.add('hidden');
+        document.getElementById('cameraCard').classList.remove('hidden');
+        startCamera();
+      } catch (e) {
+        err.textContent = 'Xatolik: ' + (e && e.message ? e.message : "Server bilan bog'lanishda xatolik.");
+        btn.disabled = false;
+        btn.textContent = 'Kirish';
+      }
+    }
+
+    function getCheckedValues(name) {
+      return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
+    }
+
+    document.getElementById('surveyForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const err = document.getElementById('surveyError');
+      const btn = document.getElementById('submitBtn');
+      err.textContent = '';
+
+      if (!currentStudent) {
+        err.textContent = 'Avval tizimga kiring.';
+        return;
+      }
+
+      const idCardVal = document.getElementById('stIdCard').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const gradYear = document.getElementById('gradYear').value;
+
+      const father = {
+        fio: document.getElementById('fatherFio').value.trim(),
+        birthDate: formatDisplayDate(document.getElementById('fatherBirth').value.trim()),
+        address: document.getElementById('fatherAddress').value.trim(),
+        work: document.getElementById('fatherWork').value.trim(),
+        phone: document.getElementById('fatherPhone').value.trim()
+      };
+
+      const mother = {
+        fio: document.getElementById('motherFio').value.trim(),
+        birthDate: formatDisplayDate(document.getElementById('motherBirth').value.trim()),
+        address: document.getElementById('motherAddress').value.trim(),
+        work: document.getElementById('motherWork').value.trim(),
+        phone: document.getElementById('motherPhone').value.trim()
+      };
+
+      const addressObj = {
+        district: document.getElementById('addrDistrict').value.trim(),
+        mfy: document.getElementById('addrMfy').value.trim(),
+        street: document.getElementById('addrStreet').value.trim(),
+        house: document.getElementById('addrHouse').value.trim()
+      };
+
+      const mainPlan = (document.querySelector('input[name="mainPlan"]:checked') || {}).value || '';
+      const workStatus = (document.querySelector('input[name="workStatus"]:checked') || {}).value || '';
+      const prepScore = (document.querySelector('input[name="prepScore"]:checked') || {}).value || '';
+      const internshipStatus = (document.querySelector('input[name="internshipStatus"]:checked') || {}).value || '';
+
+      if (
+        !idCardVal || !phone || !gradYear ||
+        !father.fio || !father.birthDate || !father.address || !father.work || !father.phone ||
+        !mother.fio || !mother.birthDate || !mother.address || !mother.work || !mother.phone ||
+        !addressObj.district || !addressObj.mfy || !addressObj.street || !addressObj.house ||
+        !mainPlan || !workStatus || !prepScore || !internshipStatus
+      ) {
+        err.textContent = "Iltimos, barcha majburiy (*) maydonlarni to'ldiring.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Yuborilmoqda...';
+
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : {};
+      const updatedStudent = Object.assign({}, currentStudent, {
+        idCard: idCardVal,
+        birthDate: document.getElementById('stBirthDate').value.trim()
+      });
+
+      const payload = {
+        action: 'submit_survey',
+        tgUser: {
+          id: tgUser.id || '',
+          username: tgUser.username || '',
+          first_name: tgUser.first_name || '',
+          last_name: tgUser.last_name || ''
+        },
+        photoBase64: capturedPhotoBase64,
+        student: updatedStudent,
+        phone: phone,
+        gradYear: gradYear,
+        father: father,
+        mother: mother,
+        addressObj: addressObj,
+        mainPlan: mainPlan,
+        workStatus: workStatus,
+        companyRole: document.getElementById('companyRole').value.trim(),
+        helpNeeded: getCheckedValues('helpNeeded'),
+        prepScore: prepScore,
+        internshipStatus: internshipStatus,
+        likedAspects: getCheckedValues('likedAspects'),
+        feedback: document.getElementById('feedback').value.trim()
+      };
+
+      try {
+        const result = await postToScript(payload);
+        if (!result.ok) {
+          throw new Error(result.error || 'Saqlashda xatolik');
+        }
+        document.getElementById('surveyForm').classList.add('hidden');
+        document.getElementById('successBox').style.display = 'block';
+      } catch (error) {
+        err.textContent = 'Xatolik: ' + (error && error.message ? error.message : 'Yuborishda xatolik yuz berdi.');
+        btn.disabled = false;
+        btn.textContent = 'Yuborish';
+      }
+    });
+  </script>
+</body>
+</html>
