@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>2-kurs bitiruvchilari so'rovnomasi — Rezyume</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -197,7 +199,7 @@
       margin-top: 10px;
     }
 
-    /* REZYUME YUQORI QISMI (YUMALOQ RASM + PASTIDA TO'LIQ ISM) */
+    /* REZYUME YUQORI QISMI: RASM + RO'PARASIDA QR KOD + PASTIDA TO'LIQ ISM */
     .resume-top {
       background: #ffffff;
       border: 1.5px solid #dbeafe;
@@ -207,38 +209,55 @@
       margin-bottom: 14px;
     }
 
-    .resume-profile-top {
+    .resume-media-row {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
     }
 
     .avatar-circle {
-      width: 92px;
-      height: 92px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid var(--primary);
       box-shadow: 0 6px 16px rgba(22, 119, 255, 0.18);
       background: #e2e8f0;
       display: block;
+      flex-shrink: 0;
+    }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .qr-box canvas,
+    .qr-box img {
+      width: 84px !important;
+      height: 84px !important;
+      display: block;
+    }
+
+    .qr-caption {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-top: 4px;
+      text-align: center;
     }
 
     .resume-full-name {
       font-size: 19px;
       font-weight: 800;
       color: var(--text);
-    }
-
-    .btn-print {
-      background: #eff6ff;
-      color: var(--primary-dark);
-      border: 1px solid #bfdbfe;
-      padding: 9px 12px;
-      font-size: 12.5px;
-      border-radius: 11px;
-      margin-top: 12px;
     }
 
     .option-list {
@@ -353,7 +372,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 26px 20px;
+      padding: 24px 18px;
       text-align: center;
     }
 
@@ -366,23 +385,68 @@
     .success-box p {
       color: var(--muted);
       font-size: 14px;
+      margin-bottom: 14px;
     }
 
-    @media print {
-      .hero,
-      #loginCard,
-      #cameraCard,
-      .btn-print,
-      #surveyForm .card:nth-child(n+4),
-      #submitBtn,
-      .error-msg,
-      .success-box {
-        display: none !important;
-      }
-      body {
-        background: #fff;
-        padding: 0;
-      }
+    /* PDF UCHUN TAYYORLANADIGAN REZYUME HUJJATI */
+    .pdf-sheet {
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: #0f172a;
+    }
+
+    .pdf-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid #1677ff;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .pdf-photo {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #1677ff;
+      flex-shrink: 0;
+    }
+
+    .pdf-qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .pdf-qr-wrap canvas,
+    .pdf-qr-wrap img {
+      width: 72px !important;
+      height: 72px !important;
+    }
+
+    .pdf-sec {
+      margin-top: 10px;
+    }
+
+    .pdf-sec-title {
+      font-weight: 700;
+      color: #0958d9;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 3px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .pdf-row {
+      margin-bottom: 4px;
     }
   </style>
 </head>
@@ -441,13 +505,16 @@
     <!-- 3-EKRAN: REZYUME VA SO'ROVNOMA BO'LIMLARI -->
     <form id="surveyForm" class="hidden" novalidate>
 
-      <!-- YUQORI QISM: YUMALOQ RASM + PASTIDA FAQAT TO'LIQ ISM -->
+      <!-- YUQORI QISM: RASM RO'PARASIDA QR KOD + PASTIDA FAQAT TO'LIQ ISM -->
       <div class="resume-top">
-        <div class="resume-profile-top">
+        <div class="resume-media-row">
           <img id="cvPhoto" class="avatar-circle" src="" alt="O'quvchi rasmi" />
-          <div class="resume-full-name" id="cvFio">—</div>
+          <div class="qr-box">
+            <div id="cvQrCode"></div>
+            <div class="qr-caption">PDF QR-kod</div>
+          </div>
         </div>
-        <button type="button" class="btn-print" onclick="window.print()">Rezyumeni chop etish / PDF saqlash</button>
+        <div class="resume-full-name" id="cvFio">—</div>
       </div>
 
       <!-- BO'LIM 1: SHAXSIY MA'LUMOTLAR -->
@@ -472,7 +539,7 @@
 
         <div class="field">
           <label class="q-label">Telefon raqam (Telegram mavjud raqam) <span class="req">*</span></label>
-          <input type="tel" class="phone-input" id="phone" placeholder="+998 (90) 123 45 67" inputmode="numeric" />
+          <input type="tel" class="phone-input" id="phone" placeholder="998 (90) 123 45 67" inputmode="numeric" />
         </div>
       </div>
 
@@ -554,7 +621,7 @@
 
           <div class="field">
             <label class="q-label">Telefon raqami <span class="req">*</span></label>
-            <input type="tel" class="phone-input" id="fatherPhone" placeholder="+998 (90) 123 45 67" inputmode="numeric" />
+            <input type="tel" class="phone-input" id="fatherPhone" placeholder="998 (90) 123 45 67" inputmode="numeric" />
           </div>
         </div>
 
@@ -598,7 +665,7 @@
 
           <div class="field">
             <label class="q-label">Telefon raqami <span class="req">*</span></label>
-            <input type="tel" class="phone-input" id="motherPhone" placeholder="+998 (90) 123 45 67" inputmode="numeric" />
+            <input type="tel" class="phone-input" id="motherPhone" placeholder="998 (90) 123 45 67" inputmode="numeric" />
           </div>
         </div>
       </div>
@@ -715,8 +782,10 @@
     </form>
 
     <div class="success-box" id="successBox">
-      <h2>Qabul qilindi!</h2>
-      <p>Rezyume va so'rovnoma ma'lumotlaringiz muvaffaqiyatli saqlandi. Rahmat!</p>
+      <h2 id="successTitle">Qabul qilindi!</h2>
+      <p>Rezyume PDF fayli Google Drive'ga saqlandi va siz ham yuklab olishingiz mumkin.</p>
+      <button type="button" class="btn-primary" id="downloadPdfBtn" onclick="triggerPdfDownload()">Rezyume PDF ni yuklab olish</button>
+      <div id="pdfPreviewContainer"></div>
     </div>
   </div>
 
@@ -730,11 +799,15 @@
     }
 
     let currentStudent = null;
+    let previousSubmission = null;
     let capturedPhotoBase64 = '';
     let cameraStream = null;
     let MFY_BY_DISTRICT = {};
+    let lastGeneratedPdfBlob = null;
+    let lastGeneratedPdfName = 'Rezyume.pdf';
+    let lastPdfDownloadUrl = '';
 
-    function formatUzPhone(rawVal) {
+    function formatUzPhoneNoPlus(rawVal) {
       let digits = String(rawVal || '').replace(/\D/g, '');
       if (digits.startsWith('998')) {
         digits = digits.slice(3);
@@ -743,7 +816,7 @@
 
       if (!digits.length) return '';
 
-      let out = '+998';
+      let out = '998';
       const code = digits.slice(0, 2);
       const p1 = digits.slice(2, 5);
       const p2 = digits.slice(5, 7);
@@ -764,22 +837,22 @@
       return out;
     }
 
-    function isValidUzPhone(formattedVal) {
-      return /^\+998 \(\d{2}\) \d{3} \d{2} \d{2}$/.test(String(formattedVal || '').trim());
+    function isValidUzPhoneNoPlus(formattedVal) {
+      return /^998 \(\d{2}\) \d{3} \d{2} \d{2}$/.test(String(formattedVal || '').trim());
     }
 
     function initPhoneInputs() {
       document.querySelectorAll('.phone-input').forEach(function(input) {
         input.addEventListener('input', function() {
-          this.value = formatUzPhone(this.value);
+          this.value = formatUzPhoneNoPlus(this.value);
         });
         input.addEventListener('focus', function() {
           if (!this.value) {
-            this.value = '+998 (';
+            this.value = '998 (';
           }
         });
         input.addEventListener('blur', function() {
-          if (this.value === '+998 (' || this.value === '+998') {
+          if (this.value === '998 (' || this.value === '998') {
             this.value = '';
           }
         });
@@ -791,6 +864,13 @@
       const match = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (!match) return '';
       return `${match[3]}-${match[2]}-${match[1]}`;
+    }
+
+    function dmyToDateInput(dmyVal) {
+      const str = String(dmyVal || '').trim();
+      const match = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+      if (!match) return '';
+      return `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
     }
 
     async function postToScript(payload) {
@@ -836,12 +916,28 @@
       el.value = val === undefined || val === null ? '' : String(val).trim();
     }
 
+    function setRadioValue(name, val) {
+      if (!val) return;
+      document.querySelectorAll(`input[name="${name}"]`).forEach(function(el) {
+        el.checked = (el.value === val);
+      });
+    }
+
+    function setCheckedValues(name, commaStr) {
+      if (!commaStr) return;
+      const list = String(commaStr).split(',').map(s => s.trim()).filter(Boolean);
+      document.querySelectorAll(`input[name="${name}"]`).forEach(function(el) {
+        el.checked = list.indexOf(el.value) !== -1;
+      });
+    }
+
     async function loadMfyFromSheets() {
       try {
         const result = await postToScript({ action: 'get_mfy' });
         if (result.ok && result.mfyByDistrict) {
           MFY_BY_DISTRICT = result.mfyByDistrict;
           initDistrictSelects();
+          applyPreviousSubmissionToForm();
         }
       } catch (err) {
         console.error("MFY yuklashda xatolik:", err);
@@ -866,7 +962,7 @@
       populateDistrictSelect('motherDistrict');
     }
 
-    function fillMfySelect(district, mfySelectId) {
+    function fillMfySelect(district, mfySelectId, selectedMfy) {
       const mfySel = document.getElementById(mfySelectId);
       if (!mfySel) return;
       mfySel.innerHTML = '';
@@ -887,18 +983,95 @@
         const opt = document.createElement('option');
         opt.value = mfy;
         opt.textContent = mfy;
+        if (selectedMfy && selectedMfy === mfy) {
+          opt.selected = true;
+        }
         mfySel.appendChild(opt);
       });
     }
 
     function onDistrictChange() {
       const district = document.getElementById('addrDistrict').value;
-      fillMfySelect(district, 'addrMfy');
+      fillMfySelect(district, 'addrMfy', '');
     }
 
     function onParentDistrictChange(prefix) {
       const district = document.getElementById(prefix + 'District').value;
-      fillMfySelect(district, prefix + 'Mfy');
+      fillMfySelect(district, prefix + 'Mfy', '');
+    }
+
+    function parseParentAddress(addrStr) {
+      const parts = String(addrStr || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (parts.length >= 3) {
+        return {
+          district: parts[0],
+          mfy: parts[1],
+          streetHouse: parts.slice(2).join(', ')
+        };
+      }
+      return { district: '', mfy: '', streetHouse: String(addrStr || '').trim() };
+    }
+
+    function applyPreviousSubmissionToForm() {
+      if (!previousSubmission) return;
+      const p = previousSubmission;
+
+      if (p.idCard) setInputValue('stIdCard', p.idCard);
+      if (p.phone) setInputValue('phone', formatUzPhoneNoPlus(p.phone));
+      if (p.gradYear) setInputValue('gradYear', p.gradYear);
+
+      if (p.district) {
+        setInputValue('addrDistrict', p.district);
+        fillMfySelect(p.district, 'addrMfy', p.mfy);
+      }
+      if (p.streetHouse) setInputValue('addrStreetHouse', p.streetHouse);
+
+      if (p.father) {
+        setInputValue('fatherFio', p.father.fio);
+        setInputValue('fatherBirth', dmyToDateInput(p.father.birthDate));
+        const fp = parseParentAddress(p.father.address);
+        if (fp.district) {
+          setInputValue('fatherDistrict', fp.district);
+          fillMfySelect(fp.district, 'fatherMfy', fp.mfy);
+        }
+        setInputValue('fatherStreetHouse', fp.streetHouse);
+        setInputValue('fatherWork', p.father.work);
+        setInputValue('fatherPhone', formatUzPhoneNoPlus(p.father.phone));
+      }
+
+      if (p.mother) {
+        setInputValue('motherFio', p.mother.fio);
+        setInputValue('motherBirth', dmyToDateInput(p.mother.birthDate));
+        const mp = parseParentAddress(p.mother.address);
+        if (mp.district) {
+          setInputValue('motherDistrict', mp.district);
+          fillMfySelect(mp.district, 'motherMfy', mp.mfy);
+        }
+        setInputValue('motherStreetHouse', mp.streetHouse);
+        setInputValue('motherWork', p.mother.work);
+        setInputValue('motherPhone', formatUzPhoneNoPlus(p.mother.phone));
+      }
+
+      setRadioValue('mainPlan', p.mainPlan);
+      setRadioValue('workStatus', p.workStatus);
+      setInputValue('companyRole', p.companyRole);
+      setCheckedValues('helpNeeded', p.helpNeeded);
+      setRadioValue('prepScore', p.prepScore);
+      setRadioValue('internshipStatus', p.internshipStatus);
+      setCheckedValues('likedAspects', p.likedAspects);
+      setInputValue('feedback', p.feedback);
+    }
+
+    function renderQrInElement(containerId, text, sizePx) {
+      const el = document.getElementById(containerId);
+      if (!el || typeof QRCode === 'undefined') return;
+      el.innerHTML = '';
+      new QRCode(el, {
+        text: text,
+        width: sizePx || 84,
+        height: sizePx || 84,
+        correctLevel: QRCode.CorrectLevel.M
+      });
     }
 
     async function startCamera() {
@@ -1017,6 +1190,11 @@
 
       stopCamera();
       document.getElementById('cvPhoto').src = capturedPhotoBase64;
+      const qrTargetUrl = APPS_SCRIPT_URL.startsWith('https://')
+        ? `${APPS_SCRIPT_URL}?action=download_pdf&login=${encodeURIComponent(currentStudent.login || '')}`
+        : window.location.href;
+      renderQrInElement('cvQrCode', qrTargetUrl, 84);
+
       document.getElementById('cameraCard').classList.add('hidden');
       document.getElementById('surveyForm').classList.remove('hidden');
       loadMfyFromSheets();
@@ -1052,6 +1230,7 @@
         }
 
         currentStudent = result.student || {};
+        previousSubmission = result.previousSubmission || null;
         const birthFormatted = formatDisplayDate(currentStudent.birthDate);
 
         document.getElementById('cvFio').textContent = currentStudent.fio || '—';
@@ -1076,6 +1255,99 @@
 
     function getCheckedValues(name) {
       return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
+    }
+
+    async function buildResumePdfBase64AndBlob(payload, qrDownloadUrl) {
+      const safeName = `Rezyume_${(payload.student.login || 'oquvchi')}_${(payload.student.fio || 'bitiruvchi').replace(/[^a-zA-Z0-9\u0400-\u04FF_-]+/g, '_')}.pdf`;
+      lastGeneratedPdfName = safeName;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'pdf-sheet';
+      wrap.style.width = '720px';
+      wrap.style.position = 'fixed';
+      wrap.style.left = '-9999px';
+      wrap.style.top = '0';
+
+      wrap.innerHTML = `
+        <div class="pdf-header">
+          <img class="pdf-photo" src="${payload.photoBase64}" alt="Rasm" />
+          <div style="flex:1;">
+            <div style="font-size:17px;font-weight:800;">${payload.student.fio || ''}</div>
+            <div style="color:#475569;font-size:12px;">${payload.student.major || ''} · ${payload.student.course || ''}-kurs, ${payload.student.group || ''}</div>
+            <div style="color:#475569;font-size:12px;">Tel: ${payload.phone} | ID: ${payload.student.idCard}</div>
+          </div>
+          <div class="pdf-qr-wrap" id="pdfQrTarget"></div>
+        </div>
+        <div class="pdf-sec">
+          <div class="pdf-sec-title">Shaxsiy va ta'lim ma'lumotlari</div>
+          <div class="pdf-row"><b>Tug'ilgan sana:</b> ${payload.student.birthDate} | <b>PINFL:</b> ${payload.student.pinfl}</div>
+          <div class="pdf-row"><b>Ta'lim shakli:</b> ${payload.student.eduForm} | <b>Tamomlayotgan yil:</b> ${payload.gradYear}</div>
+          <div class="pdf-row"><b>Yashash manzili:</b> ${payload.addressObj.district}, ${payload.addressObj.mfy}, ${payload.addressObj.streetHouse}</div>
+        </div>
+        <div class="pdf-sec">
+          <div class="pdf-sec-title">Yaqin qarindoshlar</div>
+          <div class="pdf-row"><b>Otasi:</b> ${payload.father.fio} (${payload.father.birthDate}) — ${payload.father.address}, ${payload.father.work}, Tel: ${payload.father.phone}</div>
+          <div class="pdf-row"><b>Onasi:</b> ${payload.mother.fio} (${payload.mother.birthDate}) — ${payload.mother.address}, ${payload.mother.work}, Tel: ${payload.mother.phone}</div>
+        </div>
+        <div class="pdf-sec">
+          <div class="pdf-sec-title">Bitiruvchi so'rovlari</div>
+          <div class="pdf-row"><b>Asosiy reja:</b> ${payload.mainPlan}</div>
+          <div class="pdf-row"><b>Ish / amaliyot holati:</b> ${payload.workStatus} (${payload.companyRole || '—'})</div>
+          <div class="pdf-row"><b>Tayyorgarlik bahosi:</b> ${payload.prepScore}/5 | <b>Amaliyot:</b> ${payload.internshipStatus}</div>
+          <div class="pdf-row"><b>Fikr va takliflar:</b> ${payload.feedback || '—'}</div>
+        </div>
+      `;
+
+      document.body.appendChild(wrap);
+      new QRCode(document.getElementById('pdfQrTarget'), {
+        text: qrDownloadUrl,
+        width: 72,
+        height: 72,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      const worker = html2pdf().set({
+        margin: 8,
+        filename: safeName,
+        image: { type: 'jpeg', quality: 0.92 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      }).from(wrap);
+
+      const pdfBlob = await worker.outputPdf('blob');
+      lastGeneratedPdfBlob = pdfBlob;
+
+      document.body.removeChild(wrap);
+
+      const base64 = await new Promise(function(resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function() {
+          const resStr = String(reader.result || '');
+          const idx = resStr.indexOf('base64,');
+          resolve(idx !== -1 ? resStr.slice(idx + 7) : resStr);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(pdfBlob);
+      });
+
+      return base64;
+    }
+
+    function triggerPdfDownload() {
+      if (lastGeneratedPdfBlob) {
+        const url = URL.createObjectURL(lastGeneratedPdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = lastGeneratedPdfName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        return;
+      }
+      if (lastPdfDownloadUrl) {
+        window.open(lastPdfDownloadUrl, '_blank');
+      }
     }
 
     initPhoneInputs();
@@ -1149,13 +1421,13 @@
         return;
       }
 
-      if (!isValidUzPhone(phone) || !isValidUzPhone(father.phone) || !isValidUzPhone(mother.phone)) {
-        err.textContent = "Telefon raqamlarni +998 (XX) XXX XX XX ko'rinishida to'liq kiriting.";
+      if (!isValidUzPhoneNoPlus(phone) || !isValidUzPhoneNoPlus(father.phone) || !isValidUzPhoneNoPlus(mother.phone)) {
+        err.textContent = "Telefon raqamlarni 998 (XX) XXX XX XX ko'rinishida to'liq kiriting.";
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = 'Yuborilmoqda...';
+      btn.textContent = 'PDF tayyorlanmoqda va yuborilmoqda...';
 
       const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : {};
       const updatedStudent = Object.assign({}, currentStudent, {
@@ -1189,12 +1461,24 @@
       };
 
       try {
+        const tempQrUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(currentStudent.login || 'rezyume')}`;
+        payload.pdfBase64 = await buildResumePdfBase64AndBlob(payload, tempQrUrl);
+
         const result = await postToScript(payload);
         if (!result.ok) {
           throw new Error(result.error || 'Saqlashda xatolik');
         }
+
+        lastPdfDownloadUrl = result.pdfDownloadUrl || '';
+        if (lastPdfDownloadUrl) {
+          renderQrInElement('cvQrCode', lastPdfDownloadUrl, 84);
+          await buildResumePdfBase64AndBlob(payload, lastPdfDownloadUrl);
+        }
+
+        document.getElementById('successTitle').textContent = result.updated ? 'Ma\'lumotlar yangilandi!' : 'Qabul qilindi!';
         document.getElementById('surveyForm').classList.add('hidden');
         document.getElementById('successBox').style.display = 'block';
+        triggerPdfDownload();
       } catch (error) {
         err.textContent = 'Xatolik: ' + (error && error.message ? error.message : 'Yuborishda xatolik yuz berdi.');
         btn.disabled = false;
