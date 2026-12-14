@@ -394,12 +394,14 @@
     .pdf-sheet {
       text-align: left;
       background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 16px;
-      margin-top: 14px;
-      font-size: 12.5px;
       color: #0f172a;
+      padding: 20px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      margin-top: 16px;
+      font-size: 13px;
+      line-height: 1.45;
+      width: 100%;
     }
 
     .pdf-header {
@@ -413,8 +415,8 @@
     }
 
     .pdf-photo {
-      width: 78px;
-      height: 78px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #1677ff;
@@ -430,8 +432,9 @@
 
     .pdf-qr-wrap canvas,
     .pdf-qr-wrap img {
-      width: 72px !important;
-      height: 72px !important;
+      width: 78px !important;
+      height: 78px !important;
+      display: block;
     }
 
     .pdf-sec {
@@ -444,11 +447,12 @@
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 3px;
       margin-bottom: 6px;
-      font-size: 13px;
+      font-size: 13.5px;
     }
 
     .pdf-row {
       margin-bottom: 4px;
+      word-break: break-word;
     }
   </style>
 </head>
@@ -774,6 +778,7 @@
     let lastGeneratedPdfName = 'Rezyume.pdf';
     let lastPdfViewUrl = '';
     let lastPdfDownloadUrl = '';
+    let lastSubmittedPayload = null;
 
     function formatUzPhoneNoPlus(rawVal) {
       let digits = String(rawVal || '').replace(/\D/g, '');
@@ -1026,6 +1031,31 @@
       });
     }
 
+    function waitForImagesAndQr(containerEl) {
+      return new Promise(function(resolve) {
+        const imgs = Array.from(containerEl.querySelectorAll('img'));
+        if (!imgs.length) {
+          setTimeout(resolve, 150);
+          return;
+        }
+        let pending = imgs.length;
+        const done = function() {
+          pending -= 1;
+          if (pending <= 0) {
+            setTimeout(resolve, 200);
+          }
+        };
+        imgs.forEach(function(img) {
+          if (img.complete && img.naturalWidth > 0) {
+            done();
+          } else {
+            img.onload = done;
+            img.onerror = done;
+          }
+        });
+      });
+    }
+
     async function startCamera() {
       const err = document.getElementById('cameraError');
       err.textContent = '';
@@ -1204,24 +1234,14 @@
       return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
     }
 
-    async function buildResumePdfBase64AndBlob(payload, qrTargetUrl) {
-      const safeName = `Rezyume_${(payload.student.login || 'oquvchi')}_${(payload.student.fio || 'bitiruvchi').replace(/[^a-zA-Z0-9\u0400-\u04FF_-]+/g, '_')}.pdf`;
-      lastGeneratedPdfName = safeName;
-
-      const wrap = document.createElement('div');
-      wrap.className = 'pdf-sheet';
-      wrap.style.width = '720px';
-      wrap.style.position = 'fixed';
-      wrap.style.left = '-9999px';
-      wrap.style.top = '0';
-
-      wrap.innerHTML = `
+    function buildResumeHtmlString(payload) {
+      return `
         <div class="pdf-header">
           <img class="pdf-photo" src="${payload.photoBase64}" alt="Rasm" />
           <div style="flex:1;">
-            <div style="font-size:17px;font-weight:800;">${payload.student.fio || ''}</div>
-            <div style="color:#475569;font-size:12px;">${payload.student.major || ''} · ${payload.student.course || ''}-kurs, ${payload.student.group || ''}</div>
-            <div style="color:#475569;font-size:12px;">Tel: ${payload.phone} | ID: ${payload.student.idCard}</div>
+            <div style="font-size:17px;font-weight:800;color:#0f172a;">${payload.student.fio || ''}</div>
+            <div style="color:#334155;font-size:12.5px;margin-top:2px;">${payload.student.major || ''} · ${payload.student.course || ''}-kurs, ${payload.student.group || ''}</div>
+            <div style="color:#334155;font-size:12px;margin-top:2px;">Tel: ${payload.phone} | ID: ${payload.student.idCard}</div>
           </div>
           <div class="pdf-qr-wrap" id="pdfQrTarget"></div>
         </div>
@@ -1237,36 +1257,54 @@
           <div class="pdf-row"><b>Onasi:</b> ${payload.mother.fio} (${payload.mother.birthDate}) — ${payload.mother.address}, ${payload.mother.work}, Tel: ${payload.mother.phone}</div>
         </div>
         <div class="pdf-sec">
-          <div class="pdf-sec-title">Bitiruvchi so'rovlari</div>
+          <div class="pdf-sec-title">Bitiruvchi so'rovlari va fikrlar</div>
           <div class="pdf-row"><b>Asosiy reja:</b> ${payload.mainPlan}</div>
           <div class="pdf-row"><b>Ish / amaliyot holati:</b> ${payload.workStatus} (${payload.companyRole || '—'})</div>
+          <div class="pdf-row"><b>Kutilayotgan yordam:</b> ${(payload.helpNeeded || []).join(', ') || '—'}</div>
           <div class="pdf-row"><b>Tayyorgarlik bahosi:</b> ${payload.prepScore}/5 | <b>Amaliyot:</b> ${payload.internshipStatus}</div>
+          <div class="pdf-row"><b>Yoqqan jihatlar:</b> ${(payload.likedAspects || []).join(', ') || '—'}</div>
           <div class="pdf-row"><b>Fikr va takliflar:</b> ${payload.feedback || '—'}</div>
         </div>
       `;
+    }
 
-      document.body.appendChild(wrap);
-      if (qrTargetUrl) {
-        new QRCode(document.getElementById('pdfQrTarget'), {
+    async function buildResumePdfBase64AndBlob(payload, qrTargetUrl) {
+      const safeName = `Rezyume_${(payload.student.login || 'oquvchi')}_${(payload.student.fio || 'bitiruvchi').replace(/[^a-zA-Z0-9\u0400-\u04FF_-]+/g, '_')}.pdf`;
+      lastGeneratedPdfName = safeName;
+
+      const previewContainer = document.getElementById('pdfPreviewContainer');
+      previewContainer.innerHTML = '';
+
+      const sheetEl = document.createElement('div');
+      sheetEl.className = 'pdf-sheet';
+      sheetEl.innerHTML = buildResumeHtmlString(payload);
+      previewContainer.appendChild(sheetEl);
+
+      if (qrTargetUrl && typeof QRCode !== 'undefined') {
+        new QRCode(sheetEl.querySelector('#pdfQrTarget'), {
           text: qrTargetUrl,
-          width: 72,
-          height: 72,
+          width: 78,
+          height: 78,
           correctLevel: QRCode.CorrectLevel.M
         });
       }
 
-      const worker = html2pdf().set({
+      await waitForImagesAndQr(sheetEl);
+
+      const pdfBlob = await html2pdf().set({
         margin: 8,
         filename: safeName,
         image: { type: 'jpeg', quality: 0.92 },
-        html2canvas: { scale: 2, useCORS: true },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false
+        },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(wrap);
+      }).from(sheetEl).outputPdf('blob');
 
-      const pdfBlob = await worker.outputPdf('blob');
       lastGeneratedPdfBlob = pdfBlob;
-
-      document.body.removeChild(wrap);
 
       const base64 = await new Promise(function(resolve, reject) {
         const reader = new FileReader();
@@ -1283,7 +1321,7 @@
     }
 
     function triggerPdfDownload() {
-      if (lastGeneratedPdfBlob) {
+      if (lastGeneratedPdfBlob && lastGeneratedPdfBlob.size > 0) {
         const url = URL.createObjectURL(lastGeneratedPdfBlob);
         const a = document.createElement('a');
         a.href = url;
@@ -1291,7 +1329,7 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
         return;
       }
       if (lastPdfDownloadUrl) {
@@ -1411,7 +1449,12 @@
         feedback: document.getElementById('feedback').value.trim()
       };
 
+      lastSubmittedPayload = payload;
+
       try {
+        document.getElementById('surveyForm').classList.add('hidden');
+        document.getElementById('successBox').style.display = 'block';
+
         payload.pdfBase64 = await buildResumePdfBase64AndBlob(payload, '');
 
         const result = await postToScript(payload);
@@ -1437,10 +1480,10 @@
         }
 
         document.getElementById('successTitle').textContent = result.updated ? 'Ma\'lumotlar yangilandi!' : 'Qabul qilindi!';
-        document.getElementById('surveyForm').classList.add('hidden');
-        document.getElementById('successBox').style.display = 'block';
         triggerPdfDownload();
       } catch (error) {
+        document.getElementById('successBox').style.display = 'none';
+        document.getElementById('surveyForm').classList.remove('hidden');
         err.textContent = 'Xatolik: ' + (error && error.message ? error.message : 'Yuborishda xatolik yuz berdi.');
         btn.disabled = false;
         btn.textContent = 'Yuborish';
