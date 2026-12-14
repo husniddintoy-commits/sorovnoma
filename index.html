@@ -162,7 +162,6 @@
       resize: vertical;
     }
 
-    /* KAMERA EKRANI */
     .camera-box {
       position: relative;
       width: 100%;
@@ -199,7 +198,6 @@
       margin-top: 10px;
     }
 
-    /* REZYUME YUQORI QISMI: RASM + RO'PARASIDA QR KOD + PASTIDA TO'LIQ ISM */
     .resume-top {
       background: #ffffff;
       border: 1.5px solid #dbeafe;
@@ -329,7 +327,12 @@
       margin-top: 6px;
     }
 
-    button {
+    button,
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
       width: 100%;
       padding: 13px 16px;
       border-radius: 13px;
@@ -388,7 +391,6 @@
       margin-bottom: 14px;
     }
 
-    /* PDF UCHUN TAYYORLANADIGAN REZYUME HUJJATI */
     .pdf-sheet {
       text-align: left;
       background: #ffffff;
@@ -458,7 +460,6 @@
       <p>Kirish -> Yuzni rasmga olish -> Rezyume va so'rovnoma.</p>
     </div>
 
-    <!-- 1-EKRAN: LOGIN -->
     <div class="card" id="loginCard">
       <div class="section-title">1. Tizimga kirish</div>
       <div class="field">
@@ -473,7 +474,6 @@
       <div class="error-msg" id="loginError"></div>
     </div>
 
-    <!-- 2-EKRAN: KAMERA -->
     <div class="card hidden" id="cameraCard">
       <div class="section-title">2. Yuzni rasmga olish</div>
       <p class="hint" style="margin-bottom: 12px;">Yuzingizni doira markaziga joylashtiring va rasmga olib jo'nating.</p>
@@ -502,10 +502,7 @@
       <div class="error-msg" id="cameraError"></div>
     </div>
 
-    <!-- 3-EKRAN: REZYUME VA SO'ROVNOMA BO'LIMLARI -->
     <form id="surveyForm" class="hidden" novalidate>
-
-      <!-- YUQORI QISM: RASM RO'PARASIDA QR KOD + PASTIDA FAQAT TO'LIQ ISM -->
       <div class="resume-top">
         <div class="resume-media-row">
           <img id="cvPhoto" class="avatar-circle" src="" alt="O'quvchi rasmi" />
@@ -517,56 +514,45 @@
         <div class="resume-full-name" id="cvFio">—</div>
       </div>
 
-      <!-- BO'LIM 1: SHAXSIY MA'LUMOTLAR -->
       <div class="card">
         <div class="section-title">Shaxsiy ma'lumotlar</div>
-
         <div class="field">
           <label class="q-label">Tug'ilgan sana (kun-oy-yil)</label>
           <input type="text" id="stBirthDate" readonly />
         </div>
-
         <div class="field">
           <label class="q-label">PINFL (JSHSHIR)</label>
           <input type="text" id="stPinfl" readonly />
         </div>
-
         <div class="field">
           <label class="q-label">ID karta seriya va raqami <span class="req">*</span></label>
           <input type="text" id="stIdCard" placeholder="Masalan: AD1234567" />
           <div class="hint">ID karta almashgan bo'lsa, yangi seriya va raqamni kiriting.</div>
         </div>
-
         <div class="field">
           <label class="q-label">Telefon raqam (Telegram mavjud raqam) <span class="req">*</span></label>
           <input type="tel" class="phone-input" id="phone" placeholder="998 (90) 123 45 67" inputmode="numeric" />
         </div>
       </div>
 
-      <!-- BO'LIM 2: TA'LIM MA'LUMOTLARI -->
       <div class="card">
         <div class="section-title">Ta'lim ma'lumotlari</div>
-
         <div class="field">
           <label class="q-label">Kurs</label>
           <input type="text" id="stCourse" readonly />
         </div>
-
         <div class="field">
           <label class="q-label">Guruh</label>
           <input type="text" id="stGroup" readonly />
         </div>
-
         <div class="field">
           <label class="q-label">Yo'nalish</label>
           <input type="text" id="stMajor" readonly />
         </div>
-
         <div class="field">
           <label class="q-label">Ta'lim shakli</label>
           <input type="text" id="stEduForm" readonly />
         </div>
-
         <div class="field">
           <label class="q-label">O'qishni tamomlayotgan yil <span class="req">*</span></label>
           <select id="gradYear">
@@ -577,48 +563,40 @@
         </div>
       </div>
 
-      <!-- BO'LIM 3: YAQIN QARINDOSHLAR (OTASI VA ONASI) -->
       <div class="card">
         <div class="section-title">Yaqin qarindoshlar</div>
 
         <div class="sub-card">
           <div class="sub-title">Otasi</div>
-
           <div class="field">
             <label class="q-label">Ismi va familiyasi <span class="req">*</span></label>
             <input type="text" id="fatherFio" placeholder="Otasingizning ismi va familiyasi" />
           </div>
-
           <div class="field">
             <label class="q-label">Tug'ilgan sanasi (kun-oy-yil) <span class="req">*</span></label>
             <input type="date" id="fatherBirth" />
             <div class="hint">Kalendardan kun, oy va yilni tanlang.</div>
           </div>
-
           <div class="field">
             <label class="q-label">Tuman / shahar <span class="req">*</span></label>
             <select id="fatherDistrict" class="district-select" onchange="onParentDistrictChange('father')">
               <option value="">Tumanni tanlang...</option>
             </select>
           </div>
-
           <div class="field">
             <label class="q-label">MFY <span class="req">*</span></label>
             <select id="fatherMfy" disabled>
               <option value="">Avval tumanni tanlang...</option>
             </select>
           </div>
-
           <div class="field">
             <label class="q-label">Ko'cha nomi va uy raqami <span class="req">*</span></label>
             <input type="text" id="fatherStreetHouse" placeholder="Masalan: Navoiy ko'chasi, 12-uy" />
           </div>
-
           <div class="field">
             <label class="q-label">Ish joyi va lavozimi <span class="req">*</span></label>
             <input type="text" id="fatherWork" placeholder="Ish joyi va lavozimi" />
           </div>
-
           <div class="field">
             <label class="q-label">Telefon raqami <span class="req">*</span></label>
             <input type="tel" class="phone-input" id="fatherPhone" placeholder="998 (90) 123 45 67" inputmode="numeric" />
@@ -627,42 +605,35 @@
 
         <div class="sub-card" style="margin-bottom: 0;">
           <div class="sub-title">Onasi</div>
-
           <div class="field">
             <label class="q-label">Ismi va familiyasi <span class="req">*</span></label>
             <input type="text" id="motherFio" placeholder="Onangizning ismi va familiyasi" />
           </div>
-
           <div class="field">
             <label class="q-label">Tug'ilgan sanasi (kun-oy-yil) <span class="req">*</span></label>
             <input type="date" id="motherBirth" />
             <div class="hint">Kalendardan kun, oy va yilni tanlang.</div>
           </div>
-
           <div class="field">
             <label class="q-label">Tuman / shahar <span class="req">*</span></label>
             <select id="motherDistrict" class="district-select" onchange="onParentDistrictChange('mother')">
               <option value="">Tumanni tanlang...</option>
             </select>
           </div>
-
           <div class="field">
             <label class="q-label">MFY <span class="req">*</span></label>
             <select id="motherMfy" disabled>
               <option value="">Avval tumanni tanlang...</option>
             </select>
           </div>
-
           <div class="field">
             <label class="q-label">Ko'cha nomi va uy raqami <span class="req">*</span></label>
             <input type="text" id="motherStreetHouse" placeholder="Masalan: Navoiy ko'chasi, 12-uy" />
           </div>
-
           <div class="field">
             <label class="q-label">Ish joyi va lavozimi <span class="req">*</span></label>
             <input type="text" id="motherWork" placeholder="Ish joyi va lavozimi" />
           </div>
-
           <div class="field">
             <label class="q-label">Telefon raqami <span class="req">*</span></label>
             <input type="tel" class="phone-input" id="motherPhone" placeholder="998 (90) 123 45 67" inputmode="numeric" />
@@ -670,31 +641,26 @@
         </div>
       </div>
 
-      <!-- BO'LIM 4: YASHASH MANZILI -->
       <div class="card">
         <div class="section-title">Yashash manzili</div>
-
         <div class="field">
           <label class="q-label">Tuman / shahar <span class="req">*</span></label>
           <select id="addrDistrict" class="district-select" onchange="onDistrictChange()">
             <option value="">Tumanni tanlang...</option>
           </select>
         </div>
-
         <div class="field">
           <label class="q-label">MFY <span class="req">*</span></label>
           <select id="addrMfy" disabled>
             <option value="">Avval tumanni tanlang...</option>
           </select>
         </div>
-
         <div class="field">
           <label class="q-label">Ko'cha nomi va uy raqami <span class="req">*</span></label>
           <input type="text" id="addrStreetHouse" placeholder="Masalan: Mustaqillik ko'chasi, 45-uy" />
         </div>
       </div>
 
-      <!-- BO'LIM 5: BITIRUVCHI SO'ROVLARI VA FIKRLAR -->
       <div class="card">
         <div class="section-title">Bitiruvchi so'rovlari va fikrlar</div>
 
@@ -783,8 +749,9 @@
 
     <div class="success-box" id="successBox">
       <h2 id="successTitle">Qabul qilindi!</h2>
-      <p>Rezyume PDF fayli Google Drive'ga saqlandi va siz ham yuklab olishingiz mumkin.</p>
+      <p>Rezyume PDF fayli Google Drive'ga saqlandi. Quyidagi tugma orqali PDF ni yuklab olishingiz mumkin.</p>
       <button type="button" class="btn-primary" id="downloadPdfBtn" onclick="triggerPdfDownload()">Rezyume PDF ni yuklab olish</button>
+      <a id="drivePdfLinkBtn" class="btn-secondary link-btn" style="margin-top: 8px;" href="#" target="_blank" rel="noopener">Google Drive'da PDF ni ochish</a>
       <div id="pdfPreviewContainer"></div>
     </div>
   </div>
@@ -805,6 +772,7 @@
     let MFY_BY_DISTRICT = {};
     let lastGeneratedPdfBlob = null;
     let lastGeneratedPdfName = 'Rezyume.pdf';
+    let lastPdfViewUrl = '';
     let lastPdfDownloadUrl = '';
 
     function formatUzPhoneNoPlus(rawVal) {
@@ -822,18 +790,10 @@
       const p2 = digits.slice(5, 7);
       const p3 = digits.slice(7, 9);
 
-      if (code.length) {
-        out += code.length === 2 ? ` (${code})` : ` (${code}`;
-      }
-      if (p1.length) {
-        out += ` ${p1}`;
-      }
-      if (p2.length) {
-        out += ` ${p2}`;
-      }
-      if (p3.length) {
-        out += ` ${p3}`;
-      }
+      if (code.length) out += code.length === 2 ? ` (${code})` : ` (${code}`;
+      if (p1.length) out += ` ${p1}`;
+      if (p2.length) out += ` ${p2}`;
+      if (p3.length) out += ` ${p3}`;
       return out;
     }
 
@@ -847,14 +807,10 @@
           this.value = formatUzPhoneNoPlus(this.value);
         });
         input.addEventListener('focus', function() {
-          if (!this.value) {
-            this.value = '998 (';
-          }
+          if (!this.value) this.value = '998 (';
         });
         input.addEventListener('blur', function() {
-          if (this.value === '998 (' || this.value === '998') {
-            this.value = '';
-          }
+          if (this.value === '998 (' || this.value === '998') this.value = '';
         });
       });
     }
@@ -898,14 +854,10 @@
       if (!str) return '';
 
       const ymd = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
-      if (ymd) {
-        return `${ymd[3].padStart(2, '0')}-${ymd[2].padStart(2, '0')}-${ymd[1]}`;
-      }
+      if (ymd) return `${ymd[3].padStart(2, '0')}-${ymd[2].padStart(2, '0')}-${ymd[1]}`;
 
       const dmy = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
-      if (dmy) {
-        return `${dmy[1].padStart(2, '0')}-${dmy[2].padStart(2, '0')}-${dmy[3]}`;
-      }
+      if (dmy) return `${dmy[1].padStart(2, '0')}-${dmy[2].padStart(2, '0')}-${dmy[3]}`;
 
       return str;
     }
@@ -983,21 +935,17 @@
         const opt = document.createElement('option');
         opt.value = mfy;
         opt.textContent = mfy;
-        if (selectedMfy && selectedMfy === mfy) {
-          opt.selected = true;
-        }
+        if (selectedMfy && selectedMfy === mfy) opt.selected = true;
         mfySel.appendChild(opt);
       });
     }
 
     function onDistrictChange() {
-      const district = document.getElementById('addrDistrict').value;
-      fillMfySelect(district, 'addrMfy', '');
+      fillMfySelect(document.getElementById('addrDistrict').value, 'addrMfy', '');
     }
 
     function onParentDistrictChange(prefix) {
-      const district = document.getElementById(prefix + 'District').value;
-      fillMfySelect(district, prefix + 'Mfy', '');
+      fillMfySelect(document.getElementById(prefix + 'District').value, prefix + 'Mfy', '');
     }
 
     function parseParentAddress(addrStr) {
@@ -1060,11 +1008,15 @@
       setRadioValue('internshipStatus', p.internshipStatus);
       setCheckedValues('likedAspects', p.likedAspects);
       setInputValue('feedback', p.feedback);
+
+      if (p.pdfUrl) {
+        renderQrInElement('cvQrCode', p.pdfUrl, 84);
+      }
     }
 
     function renderQrInElement(containerId, text, sizePx) {
       const el = document.getElementById(containerId);
-      if (!el || typeof QRCode === 'undefined') return;
+      if (!el || typeof QRCode === 'undefined' || !text) return;
       el.innerHTML = '';
       new QRCode(el, {
         text: text,
@@ -1190,11 +1142,6 @@
 
       stopCamera();
       document.getElementById('cvPhoto').src = capturedPhotoBase64;
-      const qrTargetUrl = APPS_SCRIPT_URL.startsWith('https://')
-        ? `${APPS_SCRIPT_URL}?action=download_pdf&login=${encodeURIComponent(currentStudent.login || '')}`
-        : window.location.href;
-      renderQrInElement('cvQrCode', qrTargetUrl, 84);
-
       document.getElementById('cameraCard').classList.add('hidden');
       document.getElementById('surveyForm').classList.remove('hidden');
       loadMfyFromSheets();
@@ -1257,7 +1204,7 @@
       return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
     }
 
-    async function buildResumePdfBase64AndBlob(payload, qrDownloadUrl) {
+    async function buildResumePdfBase64AndBlob(payload, qrTargetUrl) {
       const safeName = `Rezyume_${(payload.student.login || 'oquvchi')}_${(payload.student.fio || 'bitiruvchi').replace(/[^a-zA-Z0-9\u0400-\u04FF_-]+/g, '_')}.pdf`;
       lastGeneratedPdfName = safeName;
 
@@ -1299,12 +1246,14 @@
       `;
 
       document.body.appendChild(wrap);
-      new QRCode(document.getElementById('pdfQrTarget'), {
-        text: qrDownloadUrl,
-        width: 72,
-        height: 72,
-        correctLevel: QRCode.CorrectLevel.M
-      });
+      if (qrTargetUrl) {
+        new QRCode(document.getElementById('pdfQrTarget'), {
+          text: qrTargetUrl,
+          width: 72,
+          height: 72,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
 
       const worker = html2pdf().set({
         margin: 8,
@@ -1347,6 +1296,8 @@
       }
       if (lastPdfDownloadUrl) {
         window.open(lastPdfDownloadUrl, '_blank');
+      } else if (lastPdfViewUrl) {
+        window.open(lastPdfViewUrl, '_blank');
       }
     }
 
@@ -1461,18 +1412,28 @@
       };
 
       try {
-        const tempQrUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(currentStudent.login || 'rezyume')}`;
-        payload.pdfBase64 = await buildResumePdfBase64AndBlob(payload, tempQrUrl);
+        payload.pdfBase64 = await buildResumePdfBase64AndBlob(payload, '');
 
         const result = await postToScript(payload);
         if (!result.ok) {
           throw new Error(result.error || 'Saqlashda xatolik');
         }
 
+        lastPdfViewUrl = result.pdfUrl || '';
         lastPdfDownloadUrl = result.pdfDownloadUrl || '';
-        if (lastPdfDownloadUrl) {
-          renderQrInElement('cvQrCode', lastPdfDownloadUrl, 84);
-          await buildResumePdfBase64AndBlob(payload, lastPdfDownloadUrl);
+
+        const qrFinalUrl = lastPdfViewUrl || lastPdfDownloadUrl;
+        if (qrFinalUrl) {
+          renderQrInElement('cvQrCode', qrFinalUrl, 84);
+          await buildResumePdfBase64AndBlob(payload, qrFinalUrl);
+        }
+
+        const driveBtn = document.getElementById('drivePdfLinkBtn');
+        if (lastPdfViewUrl) {
+          driveBtn.href = lastPdfViewUrl;
+          driveBtn.classList.remove('hidden');
+        } else {
+          driveBtn.classList.add('hidden');
         }
 
         document.getElementById('successTitle').textContent = result.updated ? 'Ma\'lumotlar yangilandi!' : 'Qabul qilindi!';
